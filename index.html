@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusBites — Your Campus, Your Food</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --orange: #F97316; --orange-dark: #EA6C00;
+      --orange-light: #FFF4ED; --orange-mid: #FDBA74;
+      --bg: #FAFAF7; --card: #FFFFFF; --text: #1C1C1C;
+      --muted: #6B7280; --border: #F0EDE8;
+      --green: #22C55E; --red: #EF4444;
+      --shadow: 0 2px 16px rgba(0,0,0,0.07);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+      --radius: 16px; --radius-sm: 10px;
+    }
+    body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+    /* ── NAVBAR ── */
+    .navbar {
+      position:sticky; top:0; z-index:100;
+      background:rgba(250,250,247,0.92); backdrop-filter:blur(12px);
+      border-bottom:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between;
+      padding:0 32px; height:64px;
+    }
+    .navbar-brand { display:flex; align-items:center; gap:10px; cursor:pointer; }
+    .navbar-logo { width:38px; height:38px; background:var(--orange); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; }
+    .navbar-name { font-size:18px; font-weight:800; }
+    .navbar-name .dark { color:var(--text); } .navbar-name .accent { color:var(--orange); }
+    .navbar-links { display:flex; gap:24px; align-items:center; }
+    .nav-link { text-decoration:none; color:var(--muted); font-weight:500; font-size:15px; padding:6px 0; border-bottom:2px solid transparent; transition:all .2s; cursor:pointer; }
+    .nav-link:hover,.nav-link.active { color:var(--text); border-bottom-color:var(--orange); }
+    .cart-btn { position:relative; background:var(--orange-light); border:none; cursor:pointer; width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:18px; transition:transform .15s; color:var(--orange); }
+    .cart-btn:hover { transform:scale(1.08); }
+    .cart-badge { position:absolute; top:-4px; right:-4px; background:var(--orange); color:#fff; font-size:10px; font-weight:700; min-width:18px; height:18px; border-radius:9px; padding:0 5px; display:flex; align-items:center; justify-content:center; }
+
+    /* ── LAYOUT ── */
+    .page { padding:32px; max-width:1200px; margin:0 auto; }
+    .page-narrow { max-width:720px; margin:0 auto; padding:32px; }
+
+    /* ── HERO ── */
+    .hero { background:linear-gradient(135deg,#1C1C1C 0%,#3D2C1C 100%); border-radius:24px; padding:56px 48px; margin-bottom:40px; position:relative; overflow:hidden; min-height:280px; display:flex; flex-direction:column; justify-content:center; }
+    .hero::before { content:''; position:absolute; right:-60px; top:-60px; width:380px; height:380px; background:var(--orange); opacity:.08; border-radius:50%; }
+    .hero-tag { display:inline-block; background:var(--orange); color:#fff; font-size:12px; font-weight:700; padding:4px 12px; border-radius:20px; letter-spacing:.5px; margin-bottom:16px; width:fit-content; }
+    .hero h1 { font-size:48px; font-weight:900; color:#fff; line-height:1.1; margin-bottom:12px; }
+    .hero h1 span { color:var(--orange); }
+    .hero p { color:#A0A0A0; font-size:17px; margin-bottom:28px; max-width:480px; }
+    .hero-search { display:flex; align-items:center; gap:12px; background:rgba(255,255,255,.95); border-radius:50px; padding:8px 8px 8px 20px; max-width:500px; box-shadow:0 4px 24px rgba(0,0,0,.2); }
+    .hero-search input { flex:1; border:none; background:none; font-size:15px; font-family:inherit; color:var(--text); outline:none; }
+    .hero-search input::placeholder { color:var(--muted); }
+    .hero-search button { background:var(--orange); color:#fff; border:none; border-radius:40px; padding:10px 22px; font-weight:700; font-size:14px; cursor:pointer; white-space:nowrap; transition:background .2s; }
+    .hero-search button:hover { background:var(--orange-dark); }
+
+    /* ── SECTION ── */
+    .section-title { font-size:24px; font-weight:800; margin-bottom:20px; }
+    .section-subtitle { color:var(--muted); font-size:14px; font-weight:500; margin-left:8px; }
+
+    /* ── EATERY GRID ── */
+    .eatery-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:20px; }
+    .eatery-card { background:var(--card); border-radius:var(--radius); overflow:hidden; cursor:pointer; transition:transform .2s,box-shadow .2s; box-shadow:var(--shadow); border:1px solid var(--border); }
+    .eatery-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-lg); }
+    .eatery-card-img { height:160px; display:flex; align-items:center; justify-content:center; font-size:72px; }
+    .eatery-card-body { padding:16px 18px 18px; }
+    .eatery-card-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:4px; }
+    .eatery-card-name { font-size:17px; font-weight:700; }
+    .rating { display:flex; align-items:center; gap:4px; background:var(--orange-light); padding:3px 8px; border-radius:20px; }
+    .rating-star { color:var(--orange); font-size:13px; }
+    .rating-val { font-size:13px; font-weight:700; color:var(--orange); }
+    .eatery-desc { color:var(--muted); font-size:13px; margin-bottom:10px; }
+    .eatery-meta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .prep-time { display:flex; align-items:center; gap:4px; color:var(--muted); font-size:13px; }
+    .tag { background:var(--bg); border:1px solid var(--border); border-radius:20px; padding:3px 10px; font-size:12px; font-weight:500; color:var(--muted); }
+
+    /* ── MENU ── */
+    .eatery-header { background:var(--card); border-radius:var(--radius); padding:28px 28px 20px; margin-bottom:20px; box-shadow:var(--shadow); border:1px solid var(--border); }
+    .back-btn { display:inline-flex; align-items:center; gap:6px; color:var(--muted); font-size:14px; font-weight:500; cursor:pointer; border:none; background:none; margin-bottom:16px; padding:0; transition:color .15s; }
+    .back-btn:hover { color:var(--text); }
+    .eatery-header-top { display:flex; align-items:flex-start; gap:20px; }
+    .eatery-icon-big { width:80px; height:80px; border-radius:20px; display:flex; align-items:center; justify-content:center; font-size:42px; flex-shrink:0; }
+    .eatery-header-info h2 { font-size:26px; font-weight:800; margin-bottom:4px; }
+    .eatery-header-info p { color:var(--muted); font-size:15px; margin-bottom:12px; }
+    .eatery-header-meta { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+    .meta-chip { display:flex; align-items:center; gap:6px; background:var(--bg); border:1px solid var(--border); padding:6px 14px; border-radius:20px; font-size:13px; font-weight:500; }
+    .menu-section-title { font-size:16px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin:24px 0 12px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+    .menu-item { background:var(--card); border-radius:var(--radius-sm); padding:16px 18px; display:flex; align-items:center; gap:14px; margin-bottom:10px; box-shadow:var(--shadow); border:1px solid var(--border); transition:box-shadow .2s; }
+    .menu-item:hover { box-shadow:var(--shadow-lg); }
+    .menu-item-icon { width:52px; height:52px; border-radius:12px; background:var(--bg); display:flex; align-items:center; justify-content:center; font-size:28px; flex-shrink:0; }
+    .menu-item-info { flex:1; }
+    .menu-item-top { display:flex; align-items:center; gap:8px; margin-bottom:2px; }
+    .menu-item-name { font-size:15px; font-weight:600; }
+    .veg-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+    .veg-dot.veg { background:var(--green); }
+    .veg-dot.nonveg { background:var(--red); }
+    .menu-item-price { font-size:15px; font-weight:700; color:var(--orange); }
+    .menu-item-time { color:var(--muted); font-size:13px; }
+    .add-btn { background:var(--orange); color:#fff; border:none; border-radius:10px; padding:9px 20px; font-weight:700; font-size:14px; cursor:pointer; white-space:nowrap; transition:background .2s,transform .1s; flex-shrink:0; }
+    .add-btn:hover { background:var(--orange-dark); transform:scale(1.04); }
+    .qty-control { display:flex; align-items:center; border:2px solid var(--orange); border-radius:10px; overflow:hidden; flex-shrink:0; }
+    .qty-btn { background:none; border:none; cursor:pointer; width:34px; height:36px; font-size:18px; font-weight:700; color:var(--orange); display:flex; align-items:center; justify-content:center; transition:background .15s; }
+    .qty-btn:hover { background:var(--orange-light); }
+    .qty-val { min-width:28px; text-align:center; font-weight:700; font-size:15px; }
+
+    /* ── CART ── */
+    .cart-section-title { font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--muted); padding:0 0 10px; border-bottom:1px solid var(--border); margin-bottom:12px; }
+    .cart-item { display:flex; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid var(--border); }
+    .cart-item-icon { font-size:24px; width:36px; text-align:center; }
+    .cart-item-name { flex:1; font-size:15px; font-weight:600; }
+    .cart-item-price { font-size:15px; font-weight:700; margin-right:12px; }
+    .bill-card { background:var(--card); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); border:1px solid var(--border); margin-top:20px; }
+    .bill-row { display:flex; justify-content:space-between; padding:8px 0; font-size:14px; color:var(--muted); }
+    .bill-row.total { border-top:1px solid var(--border); margin-top:8px; padding-top:14px; font-size:17px; font-weight:800; color:var(--text); }
+    .bill-row.total .amount { color:var(--orange); }
+
+    /* ── CHECKOUT ── */
+    .checkout-section { background:var(--card); border-radius:var(--radius); padding:22px; box-shadow:var(--shadow); border:1px solid var(--border); margin-bottom:16px; }
+    .checkout-section h3 { font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin-bottom:14px; }
+    .prep-card { display:flex; align-items:center; gap:14px; background:var(--orange-light); border-radius:var(--radius-sm); padding:14px 18px; }
+    .prep-icon { width:44px; height:44px; background:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:22px; box-shadow:var(--shadow); }
+    .prep-label { font-size:14px; color:var(--muted); }
+    .prep-val { font-size:20px; font-weight:800; color:var(--orange); }
+    .payment-option { display:flex; align-items:center; gap:12px; padding:14px 16px; border:2px solid var(--border); border-radius:var(--radius-sm); cursor:pointer; margin-bottom:10px; transition:border-color .15s,background .15s; font-size:15px; font-weight:500; }
+    .payment-option.selected { border-color:var(--orange); background:var(--orange-light); }
+    .payment-radio { width:18px; height:18px; border-radius:50%; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .payment-option.selected .payment-radio { border-color:var(--orange); background:var(--orange); }
+    .payment-option.selected .payment-radio::after { content:''; width:6px; height:6px; background:#fff; border-radius:50%; }
+
+    /* ── ORDER SUCCESS ── */
+    .success-page { text-align:center; padding:60px 32px; }
+    .success-icon { width:90px; height:90px; background:#DCFCE7; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:44px; margin:0 auto 20px; }
+    .success-page h2 { font-size:32px; font-weight:900; margin-bottom:6px; }
+    .success-page p { color:var(--muted); font-size:16px; margin-bottom:32px; }
+    .token-card { background:var(--card); border-radius:var(--radius); padding:28px; box-shadow:var(--shadow-lg); border:1px solid var(--border); margin:0 auto 16px; max-width:360px; }
+    .token-label { display:flex; align-items:center; gap:8px; justify-content:center; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin-bottom:12px; }
+    .token-number { font-size:80px; font-weight:900; color:var(--orange); line-height:1; }
+    .ready-card { display:flex; align-items:center; justify-content:center; gap:10px; background:var(--card); border-radius:var(--radius-sm); padding:14px 24px; box-shadow:var(--shadow); border:1px solid var(--border); font-size:16px; font-weight:600; margin:0 auto 16px; max-width:360px; }
+    .ready-time { color:var(--orange); font-weight:800; }
+
+    /* ── TRACKING ── */
+    .tracking-hero { background:linear-gradient(135deg,#1C1C1C 0%,#3D2C1C 100%); border-radius:var(--radius); padding:32px; margin-bottom:24px; text-align:center; }
+    .tracking-hero h2 { color:#fff; font-size:22px; font-weight:800; margin-bottom:6px; }
+    .tracking-hero p { color:#A0A0A0; font-size:14px; margin-bottom:20px; }
+    .current-token-display { background:var(--orange); border-radius:16px; padding:20px 32px; display:inline-block; }
+    .current-token-label { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:rgba(255,255,255,.7); }
+    .current-token-num { font-size:56px; font-weight:900; color:#fff; line-height:1; }
+
+    /* ── PRIORITY QUEUE (tracking) ── */
+    .pq-container { background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); border:1px solid var(--border); overflow:hidden; margin-bottom:16px; }
+    .pq-header { display:flex; align-items:center; justify-content:space-between; padding:16px 20px; border-bottom:1px solid var(--border); }
+    .pq-header h3 { font-size:16px; font-weight:700; }
+    .pq-legend { display:flex; gap:12px; }
+    .pq-legend-item { display:flex; align-items:center; gap:5px; font-size:12px; color:var(--muted); font-weight:500; }
+    .pq-legend-dot { width:8px; height:8px; border-radius:50%; }
+
+    .pq-row { display:flex; align-items:center; gap:0; border-bottom:1px solid var(--border); transition:background .15s; }
+    .pq-row:last-child { border-bottom:none; }
+    .pq-row.mine { background:var(--orange-light); }
+    .pq-row:hover { background:#FAFAFA; }
+    .pq-row.mine:hover { background:#FEF0E0; }
+
+    .pq-pos {
+      width:56px; padding:18px 0; text-align:center; flex-shrink:0;
+      border-right:1px solid var(--border);
+    }
+    .pq-pos-num { font-size:22px; font-weight:900; color:var(--muted); }
+    .pq-pos-label { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; }
+    .pq-row.mine .pq-pos-num { color:var(--orange); }
+
+    .pq-bar-col { width:5px; flex-shrink:0; }
+    .pq-bar-col.priority-1 { background:#EF4444; }
+    .pq-bar-col.priority-2 { background:#F97316; }
+    .pq-bar-col.priority-3 { background:#F59E0B; }
+    .pq-bar-col.priority-n { background:#D1D5DB; }
+
+    .pq-body { flex:1; padding:14px 18px; }
+    .pq-token { font-size:13px; color:var(--muted); font-weight:600; margin-bottom:3px; }
+    .pq-items { font-size:14px; font-weight:600; color:var(--text); margin-bottom:4px; }
+    .pq-meta { font-size:12px; color:var(--muted); }
+    .pq-you-label { display:inline-block; background:var(--orange); color:#fff; font-size:10px; font-weight:700; padding:2px 7px; border-radius:10px; margin-left:6px; }
+
+    .pq-status { padding:0 18px 0 0; }
+    .pq-wait { text-align:right; }
+    .pq-wait-num { font-size:16px; font-weight:800; color:var(--text); }
+    .pq-wait-label { font-size:11px; color:var(--muted); }
+
+    .status-pill { font-size:12px; font-weight:700; padding:4px 10px; border-radius:20px; white-space:nowrap; }
+    .status-pending  { background:#FEF3CD; color:#D97706; }
+    .status-accepted { background:#DBEAFE; color:#2563EB; }
+    .status-preparing{ background:#FDE8D8; color:var(--orange-dark); }
+    .status-ready    { background:#DCFCE7; color:#16A34A; }
+
+    /* ── MY ORDER HIGHLIGHT ── */
+    .my-order-box { background:var(--orange-light); border:2px solid var(--orange-mid); border-radius:var(--radius); padding:16px 20px; margin-bottom:16px; display:flex; align-items:center; gap:14px; }
+
+    /* ── BOTTOM BAR ── */
+    .bottom-bar { position:fixed; bottom:0; left:0; right:0; background:var(--orange); padding:16px 24px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 -4px 20px rgba(249,115,22,.3); z-index:50; }
+    .bottom-bar-info .lbl { font-size:13px; color:rgba(255,255,255,.75); }
+    .bottom-bar-total { font-size:20px; font-weight:800; color:#fff; }
+    .bottom-bar-btn { background:#fff; color:var(--orange); border:none; border-radius:40px; padding:12px 28px; font-weight:800; font-size:15px; cursor:pointer; transition:transform .1s; }
+    .bottom-bar-btn:hover { transform:scale(1.03); }
+
+    /* ── BUTTONS ── */
+    .btn-primary { background:var(--orange); color:#fff; border:none; border-radius:40px; padding:14px 32px; font-weight:700; font-size:16px; cursor:pointer; width:100%; transition:background .2s,transform .1s; }
+    .btn-primary:hover { background:var(--orange-dark); }
+    .btn-secondary { background:var(--bg); color:var(--text); border:1.5px solid var(--border); border-radius:40px; padding:12px 28px; font-weight:600; font-size:15px; cursor:pointer; transition:all .2s; }
+    .btn-secondary:hover { border-color:var(--orange); color:var(--orange); }
+
+    /* ── FILTER ── */
+    .filter-bar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:24px; }
+    .filter-chip { background:var(--card); border:1.5px solid var(--border); border-radius:20px; padding:7px 16px; font-size:13px; font-weight:600; cursor:pointer; transition:all .15s; color:var(--muted); }
+    .filter-chip:hover,.filter-chip.active { background:var(--orange); border-color:var(--orange); color:#fff; }
+
+    /* ── TOAST ── */
+    .toast-container { position:fixed; top:80px; right:24px; z-index:999; display:flex; flex-direction:column; gap:8px; }
+    .toast { background:var(--text); color:#fff; border-radius:var(--radius-sm); padding:12px 18px; font-size:14px; font-weight:500; box-shadow:var(--shadow-lg); display:flex; align-items:center; gap:10px; animation:slideIn .3s ease; min-width:200px; }
+    @keyframes slideIn { from{transform:translateX(40px);opacity:0} to{transform:translateX(0);opacity:1} }
+
+    /* ── EMPTY ── */
+    .empty-state { text-align:center; padding:60px 20px; }
+    .empty-emoji { font-size:56px; margin-bottom:16px; }
+    .empty-state h3 { font-size:20px; font-weight:700; margin-bottom:6px; }
+    .empty-state p { color:var(--muted); font-size:15px; margin-bottom:24px; }
+
+    .live-dot { width:8px; height:8px; background:var(--green); border-radius:50%; animation:pulse 2s infinite; display:inline-block; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.3)} }
+
+    @media(max-width:768px) {
+      .navbar{padding:0 16px}
+      .page,.page-narrow{padding:16px}
+      .hero{padding:32px 24px}
+      .hero h1{font-size:32px}
+      .eatery-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script type="text/babel">
+const { useState, useEffect, useContext, createContext, useRef } = React;
+
+// ── DATA ─────────────────────────────────────────────────
+const EATERIES = [
+  { id:'gazebo', name:'Gazebo', desc:'Wraps, Shawarmas & More', rating:4.5, prepRange:'10–15 min', tags:['Wraps','Sandwiches','Snacks'], emoji:'🌯', color:'#FDE8D8',
+    menu:[
+      {id:'g1',name:'Special Chicken Shawarma',price:120,time:12,veg:false,emoji:'🌯',cat:'Specials'},
+      {id:'g2',name:'Chicken Wrap',price:100,time:10,veg:false,emoji:'🌮',cat:'Wraps'},
+      {id:'g3',name:'Veg Wrap',price:80,time:8,veg:true,emoji:'🌮',cat:'Wraps'},
+      {id:'g4',name:'Chicken Sandwich',price:80,time:8,veg:false,emoji:'🥪',cat:'Sandwiches'},
+      {id:'g5',name:'Veg Sandwich',price:60,time:6,veg:true,emoji:'🥪',cat:'Sandwiches'},
+      {id:'g6',name:'Dahi Puri',price:50,time:5,veg:true,emoji:'🥣',cat:'Snacks'},
+      {id:'g7',name:'Tea',price:15,time:3,veg:true,emoji:'🍵',cat:'Beverages'},
+      {id:'g8',name:'Coffee',price:20,time:3,veg:true,emoji:'☕',cat:'Beverages'},
+    ]},
+  { id:'dakshin', name:'Dakshin', desc:'South Indian & Rice Bowls', rating:4.3, prepRange:'12–18 min', tags:['Dosa','Rice','Egg'], emoji:'🥘', color:'#FEF3CD',
+    menu:[
+      {id:'d1',name:'Masala Dosa',price:70,time:15,veg:true,emoji:'🥞',cat:'Dosa'},
+      {id:'d2',name:'Plain Dosa',price:50,time:12,veg:true,emoji:'🥞',cat:'Dosa'},
+      {id:'d3',name:'Egg Dosa',price:80,time:14,veg:false,emoji:'🍳',cat:'Dosa'},
+      {id:'d4',name:'Idli (3 pcs)',price:40,time:10,veg:true,emoji:'🫓',cat:'Breakfast'},
+      {id:'d5',name:'Vada Sambar',price:45,time:10,veg:true,emoji:'🍩',cat:'Breakfast'},
+      {id:'d6',name:'Veg Rice Bowl',price:90,time:15,veg:true,emoji:'🍱',cat:'Rice Bowls'},
+      {id:'d7',name:'Chicken Rice Bowl',price:120,time:18,veg:false,emoji:'🍗',cat:'Rice Bowls'},
+      {id:'d8',name:'Sambar Rice',price:60,time:12,veg:true,emoji:'🥣',cat:'Rice Bowls'},
+    ]},
+  { id:'lassihouse', name:'Lassi House', desc:'Shakes, Coolers & Desserts', rating:4.6, prepRange:'5–10 min', tags:['Beverages','Desserts'], emoji:'🥤', color:'#F3E8FF',
+    menu:[
+      {id:'l1',name:'Sweet Lassi',price:50,time:5,veg:true,emoji:'🥛',cat:'Lassi'},
+      {id:'l2',name:'Mango Lassi',price:70,time:5,veg:true,emoji:'🥭',cat:'Lassi'},
+      {id:'l3',name:'Salted Lassi',price:45,time:5,veg:true,emoji:'🥛',cat:'Lassi'},
+      {id:'l4',name:'Mango Milkshake',price:90,time:8,veg:true,emoji:'🍹',cat:'Shakes'},
+      {id:'l5',name:'Chocolate Shake',price:100,time:8,veg:true,emoji:'🍫',cat:'Shakes'},
+      {id:'l6',name:'Strawberry Shake',price:95,time:8,veg:true,emoji:'🍓',cat:'Shakes'},
+      {id:'l7',name:'Gulab Jamun (2)',price:30,time:2,veg:true,emoji:'🍮',cat:'Desserts'},
+      {id:'l8',name:'Rabri Faluda',price:80,time:5,veg:true,emoji:'🍨',cat:'Desserts'},
+    ]},
+  { id:'georgia', name:'Georgia', desc:'Café Bites & Beverages', rating:4.4, prepRange:'8–15 min', tags:['Beverages','Snacks','Sandwiches'], emoji:'☕', color:'#CFFAFE',
+    menu:[
+      {id:'geo1',name:'Cappuccino',price:80,time:5,veg:true,emoji:'☕',cat:'Coffee'},
+      {id:'geo2',name:'Cold Coffee',price:90,time:6,veg:true,emoji:'🧋',cat:'Coffee'},
+      {id:'geo3',name:'Iced Latte',price:100,time:6,veg:true,emoji:'🥤',cat:'Coffee'},
+      {id:'geo4',name:'Grilled Veg Sandwich',price:80,time:10,veg:true,emoji:'🥪',cat:'Sandwiches'},
+      {id:'geo5',name:'Club Sandwich',price:120,time:12,veg:false,emoji:'🥪',cat:'Sandwiches'},
+      {id:'geo6',name:'Brownie',price:70,time:3,veg:true,emoji:'🍫',cat:'Snacks'},
+      {id:'geo7',name:'Garlic Bread',price:60,time:8,veg:true,emoji:'🥖',cat:'Snacks'},
+      {id:'geo8',name:'French Fries',price:70,time:8,veg:true,emoji:'🍟',cat:'Snacks'},
+    ]},
+  { id:'hotcool', name:'Hot & Cool', desc:'Quick Bites & Comfort Food', rating:4.2, prepRange:'5–12 min', tags:['Beverages','Snacks'], emoji:'🔥', color:'#FDE8D8',
+    menu:[
+      {id:'hc1',name:'Maggi',price:40,time:8,veg:true,emoji:'🍜',cat:'Snacks'},
+      {id:'hc2',name:'Veg Noodles',price:70,time:10,veg:true,emoji:'🍝',cat:'Snacks'},
+      {id:'hc3',name:'Egg Noodles',price:90,time:12,veg:false,emoji:'🍳',cat:'Snacks'},
+      {id:'hc4',name:'Pav Bhaji',price:80,time:10,veg:true,emoji:'🍛',cat:'Snacks'},
+      {id:'hc5',name:'Bread Omelette',price:50,time:7,veg:false,emoji:'🍳',cat:'Egg Items'},
+      {id:'hc6',name:'Nimbu Paani',price:25,time:3,veg:true,emoji:'🍋',cat:'Beverages'},
+      {id:'hc7',name:'Sugarcane Juice',price:30,time:4,veg:true,emoji:'🌿',cat:'Beverages'},
+      {id:'hc8',name:'Butter Toast',price:30,time:5,veg:true,emoji:'🍞',cat:'Snacks'},
+    ]},
+  { id:'sris', name:"Sri's", desc:'North Indian Street Food', rating:4.5, prepRange:'10–15 min', tags:['Street Food','Pasta','Snacks'], emoji:'🍲', color:'#DCFCE7',
+    menu:[
+      {id:'s1',name:'Pani Puri (6 pcs)',price:50,time:8,veg:true,emoji:'🥟',cat:'Street Food'},
+      {id:'s2',name:'Bhel Puri',price:50,time:6,veg:true,emoji:'🥣',cat:'Street Food'},
+      {id:'s3',name:'Aloo Tikki Chaat',price:70,time:10,veg:true,emoji:'🥔',cat:'Street Food'},
+      {id:'s4',name:'Veg Pasta',price:90,time:12,veg:true,emoji:'🍝',cat:'Pasta'},
+      {id:'s5',name:'Chicken Pasta',price:120,time:15,veg:false,emoji:'🍗',cat:'Pasta'},
+      {id:'s6',name:'Rajma Chawal',price:80,time:12,veg:true,emoji:'🍛',cat:'Mains'},
+      {id:'s7',name:'Chole Bhature',price:80,time:12,veg:true,emoji:'🥙',cat:'Mains'},
+      {id:'s8',name:'Aloo Paratha',price:60,time:10,veg:true,emoji:'🫓',cat:'Mains'},
+    ]},
+];
+
+// ── STORAGE HELPERS ──────────────────────────────────────
+const getOrders    = () => { try { return JSON.parse(localStorage.getItem('cb_orders')||'[]'); } catch { return []; }};
+const saveOrders   = o => localStorage.setItem('cb_orders', JSON.stringify(o));
+const getCurrentTk = () => parseInt(localStorage.getItem('cb_current_token')||'0',10);
+const saveCurrent  = t => localStorage.setItem('cb_current_token', String(t));
+const getQueueSeq  = () => parseInt(localStorage.getItem('cb_queue_seq')||'0',10);
+const nextQueueSeq = () => { const n = getQueueSeq()+1; localStorage.setItem('cb_queue_seq',String(n)); return n; };
+
+function genToken() { return Math.floor(800+Math.random()*199); }
+function getEatery(id) { return EATERIES.find(e=>e.id===id); }
+
+// Compute cumulative wait for a given position in the active queue
+function computeWait(queue, idx) {
+  // sum prep times of orders ahead
+  return queue.slice(0, idx).reduce((s,o) => s + (o.estimatedTime||10), 0) + (queue[idx]?.estimatedTime||10);
+}
+
+// ── CONTEXT ──────────────────────────────────────────────
+const AppCtx = createContext(null);
+function AppProvider({ children }) {
+  const [cart, setCart]         = useState([]);
+  const [toasts, setToasts]     = useState([]);
+  const [page, setPage]         = useState('home');
+  const [pageParam, setPageParam] = useState(null);
+  const [orders, setOrders]     = useState(getOrders());
+  const [curToken, setCurToken] = useState(getCurrentTk());
+  const [lastOrder, setLastOrder] = useState(null);
+
+  useEffect(() => {
+    const sync = () => { setOrders(getOrders()); setCurToken(getCurrentTk()); };
+    window.addEventListener('storage', sync);
+    const iv = setInterval(sync, 2000);
+    return () => { window.removeEventListener('storage', sync); clearInterval(iv); };
+  }, []);
+
+  function toast(msg, icon='✅') {
+    const id = Date.now();
+    setToasts(t=>[...t,{id,msg,icon}]);
+    setTimeout(()=>setToasts(t=>t.filter(x=>x.id!==id)),2600);
+  }
+  function navigate(p, param=null) { setPage(p); setPageParam(param); window.scrollTo(0,0); }
+
+  // Cart
+  const addToCart = (item, eateryId) => {
+    setCart(prev=>{
+      const ex=prev.find(c=>c.item.id===item.id);
+      if(ex) return prev.map(c=>c.item.id===item.id?{...c,qty:c.qty+1}:c);
+      return [...prev,{item,eateryId,qty:1}];
+    });
+    toast(`${item.name} added!`,'🛒');
+  };
+  const removeFromCart = id => setCart(p=>p.filter(c=>c.item.id!==id));
+  const updateQty = (id,delta) => setCart(p=>p.map(c=>c.item.id===id?{...c,qty:c.qty+delta}:c).filter(c=>c.qty>0));
+  const getCartQty = id => cart.find(c=>c.item.id===id)?.qty||0;
+  const cartTotal = cart.reduce((s,c)=>s+c.item.price*c.qty,0);
+  const cartCount = cart.reduce((s,c)=>s+c.qty,0);
+  const PLATFORM_FEE = cartTotal>0?5:0;
+
+  function placeOrder(paymentMethod) {
+    const token = genToken();
+    const queuePos = nextQueueSeq();   // global sequential queue number
+    const maxTime = Math.max(...cart.map(c=>c.item.time));
+    const order = {
+      id:'ord_'+Date.now(), token, queuePos,
+      items: cart.map(c=>({name:c.item.name,qty:c.qty,price:c.item.price,emoji:c.item.emoji})),
+      eateryIds:[...new Set(cart.map(c=>c.eateryId))],
+      total: cartTotal+PLATFORM_FEE,
+      paymentMethod, status:'pending',
+      estimatedTime: maxTime,
+      createdAt: Date.now(),
+    };
+    const updated=[order,...getOrders()];
+    saveOrders(updated); setOrders(updated); setLastOrder(order); setCart([]);
+    localStorage.setItem('cb_orders_updated',Date.now().toString());
+    navigate('success');
+  }
+
+  function updateOrderStatus(id, status) {
+    const updated=getOrders().map(o=>o.id===id?{...o,status}:o);
+    saveOrders(updated); setOrders(updated);
+    localStorage.setItem('cb_orders_updated',Date.now().toString());
+  }
+
+  return (
+    <AppCtx.Provider value={{
+      cart, addToCart, removeFromCart, updateQty, getCartQty,
+      cartTotal, cartCount, PLATFORM_FEE,
+      page, pageParam, navigate,
+      orders, lastOrder, curToken, updateOrderStatus, placeOrder, toast, toasts
+    }}>
+      {children}
+    </AppCtx.Provider>
+  );
+}
+
+// ── NAVBAR ───────────────────────────────────────────────
+function Navbar() {
+  const { navigate, cartCount, page } = useContext(AppCtx);
+  return (
+    <nav className="navbar">
+      <div className="navbar-brand" onClick={()=>navigate('home')}>
+        <div className="navbar-logo">🍴</div>
+        <div className="navbar-name"><span className="dark">Campus</span><span className="accent">Bites</span></div>
+      </div>
+      <div className="navbar-links">
+        <span className={`nav-link ${page==='home'?'active':''}`} onClick={()=>navigate('home')}>Home</span>
+        <span className={`nav-link ${page==='eateries'?'active':''}`} onClick={()=>navigate('eateries')}>Eateries</span>
+        <span className="nav-link" onClick={()=>navigate('tracking')}>Track Order</span>
+        <button className="cart-btn" onClick={()=>navigate('cart')}>
+          🛒{cartCount>0&&<span className="cart-badge">{cartCount}</span>}
+        </button>
+      </div>
+    </nav>
+  );
+}
+
+// ── HOME ─────────────────────────────────────────────────
+function HomePage() {
+  const { navigate } = useContext(AppCtx);
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState('All');
+  const allTags = ['All',...new Set(EATERIES.flatMap(e=>e.tags))];
+  const filtered = EATERIES.filter(e=>{
+    const ms=!search||e.name.toLowerCase().includes(search.toLowerCase())||e.desc.toLowerCase().includes(search.toLowerCase())||e.tags.some(t=>t.toLowerCase().includes(search.toLowerCase()));
+    return ms && (filter==='All'||e.tags.includes(filter));
+  });
+  return (
+    <div>
+      <div style={{padding:'24px 32px 0',maxWidth:'1200px',margin:'0 auto'}}>
+        <div className="hero">
+          <div className="hero-tag">🎓 VIT Campus Food</div>
+          <h1>Hungry? <span>We've got you.</span></h1>
+          <p>Order from your favourite campus eateries, skip the queue, and get your token number instantly.</p>
+          <div className="hero-search">
+            <span style={{fontSize:'18px'}}>🔍</span>
+            <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search eateries or dishes..." />
+            <button>Search</button>
+          </div>
+        </div>
+      </div>
+      <div className="page" style={{paddingTop:'24px'}}>
+        <div className="filter-bar">
+          {allTags.map(t=><button key={t} className={`filter-chip ${filter===t?'active':''}`} onClick={()=>setFilter(t)}>{t}</button>)}
+        </div>
+        <div style={{display:'flex',alignItems:'center',marginBottom:'20px'}}>
+          <span className="section-title">All Eateries</span>
+          <span className="section-subtitle">{filtered.length} places</span>
+        </div>
+        <div className="eatery-grid">
+          {filtered.map(e=>(
+            <div className="eatery-card" key={e.id} onClick={()=>navigate('eatery',e.id)}>
+              <div className="eatery-card-img" style={{background:e.color}}>{e.emoji}</div>
+              <div className="eatery-card-body">
+                <div className="eatery-card-top">
+                  <span className="eatery-card-name">{e.name}</span>
+                  <div className="rating"><span className="rating-star">★</span><span className="rating-val">{e.rating}</span></div>
+                </div>
+                <p className="eatery-desc">{e.desc}</p>
+                <div className="eatery-meta">
+                  <span className="prep-time">⏱ {e.prepRange}</span>
+                  {e.tags.map(t=><span className="tag" key={t}>{t}</span>)}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        {filtered.length===0&&(
+          <div className="empty-state">
+            <div className="empty-emoji">🔍</div>
+            <h3>No eateries found</h3>
+            <p>Try a different search or filter</p>
+            <button className="btn-secondary" onClick={()=>{setSearch('');setFilter('All');}}>Clear filters</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── EATERY PAGE ──────────────────────────────────────────
+function EateryPage({ id }) {
+  const { navigate, addToCart, updateQty, getCartQty, cartCount, cartTotal, PLATFORM_FEE } = useContext(AppCtx);
+  const eatery = getEatery(id);
+  const [vegFilter, setVegFilter] = useState('all');
+  if (!eatery) return <div className="page"><p>Not found.</p></div>;
+  const cats = [...new Set(eatery.menu.map(i=>i.cat))];
+  const filtered = eatery.menu.filter(i=>vegFilter==='all'||(vegFilter==='veg'?i.veg:!i.veg));
+  return (
+    <div>
+      <div className="page" style={{paddingBottom:cartCount>0?'100px':'32px'}}>
+        <button className="back-btn" onClick={()=>navigate('home')}>← Back to Home</button>
+        <div className="eatery-header">
+          <div className="eatery-header-top">
+            <div className="eatery-icon-big" style={{background:eatery.color}}>{eatery.emoji}</div>
+            <div className="eatery-header-info">
+              <h2>{eatery.name}</h2><p>{eatery.desc}</p>
+              <div className="eatery-header-meta">
+                <div className="meta-chip"><span style={{color:'var(--orange)'}}>★</span> {eatery.rating}</div>
+                <div className="meta-chip">⏱ {eatery.prepRange}</div>
+                {eatery.tags.map(t=><div className="meta-chip" key={t}>🏷 {t}</div>)}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style={{display:'flex',gap:'10px',marginBottom:'8px'}}>
+          {['all','veg','nonveg'].map(f=>(
+            <button key={f} className={`filter-chip ${vegFilter===f?'active':''}`} onClick={()=>setVegFilter(f)}>
+              {f==='all'?'All':f==='veg'?'🟢 Veg':'🔴 Non-Veg'}
+            </button>
+          ))}
+        </div>
+        {cats.map(cat=>{
+          const items=filtered.filter(i=>i.cat===cat);
+          if(!items.length) return null;
+          return (
+            <div key={cat}>
+              <div className="menu-section-title">{cat}</div>
+              {items.map(item=>{
+                const qty=getCartQty(item.id);
+                return (
+                  <div className="menu-item" key={item.id}>
+                    <div className="menu-item-icon">{item.emoji}</div>
+                    <div className="menu-item-info">
+                      <div className="menu-item-top">
+                        <span className={`veg-dot ${item.veg?'veg':'nonveg'}`}></span>
+                        <span className="menu-item-name">{item.name}</span>
+                      </div>
+                      <div style={{display:'flex',alignItems:'center',gap:'10px',marginTop:'4px'}}>
+                        <span className="menu-item-price">₹{item.price}</span>
+                        <span className="menu-item-time">· {item.time} min</span>
+                      </div>
+                    </div>
+                    {qty===0
+                      ? <button className="add-btn" onClick={()=>addToCart(item,eatery.id)}>ADD</button>
+                      : <div className="qty-control">
+                          <button className="qty-btn" onClick={()=>updateQty(item.id,-1)}>−</button>
+                          <span className="qty-val">{qty}</span>
+                          <button className="qty-btn" onClick={()=>updateQty(item.id,1)}>+</button>
+                        </div>}
+                  </div>
+                );
+              })}
+            </div>
+          );
+        })}
+      </div>
+      {cartCount>0&&(
+        <div className="bottom-bar">
+          <div className="bottom-bar-info">
+            <div className="lbl">{cartCount} item{cartCount>1?'s':''} added</div>
+            <div className="bottom-bar-total">₹{cartTotal+PLATFORM_FEE}</div>
+          </div>
+          <button className="bottom-bar-btn" onClick={()=>navigate('cart')}>View Cart →</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── CART PAGE ────────────────────────────────────────────
+function CartPage() {
+  const { cart, updateQty, cartTotal, PLATFORM_FEE, navigate } = useContext(AppCtx);
+  const byEatery = cart.reduce((acc,c)=>{if(!acc[c.eateryId])acc[c.eateryId]=[];acc[c.eateryId].push(c);return acc;},{});
+  if(!cart.length) return (
+    <div className="page-narrow">
+      <div className="empty-state">
+        <div className="empty-emoji">🛒</div><h3>Your cart is empty</h3>
+        <p>Add items from any eatery</p>
+        <button className="btn-primary" onClick={()=>{}}>Browse Eateries</button>
+      </div>
+    </div>
+  );
+  return (
+    <div className="page-narrow" style={{paddingBottom:'120px'}}>
+      <h2 style={{fontSize:'26px',fontWeight:'800',marginBottom:'24px'}}>Your Cart 🛒</h2>
+      {Object.entries(byEatery).map(([eid,items])=>{
+        const e=getEatery(eid);
+        return (
+          <div key={eid} style={{background:'#fff',borderRadius:'16px',padding:'20px',marginBottom:'16px',boxShadow:'var(--shadow)',border:'1px solid var(--border)'}}>
+            <div className="cart-section-title">{e?`${e.emoji} ${e.name}`:eid}</div>
+            {items.map(c=>(
+              <div className="cart-item" key={c.item.id}>
+                <span className="cart-item-icon">{c.item.emoji}</span>
+                <span className="cart-item-name">{c.item.name}</span>
+                <span className="cart-item-price">₹{c.item.price*c.qty}</span>
+                <div className="qty-control">
+                  <button className="qty-btn" onClick={()=>updateQty(c.item.id,-1)}>−</button>
+                  <span className="qty-val">{c.qty}</span>
+                  <button className="qty-btn" onClick={()=>updateQty(c.item.id,1)}>+</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        );
+      })}
+      <div className="bill-card">
+        <div style={{fontWeight:'700',fontSize:'15px',marginBottom:'12px'}}>Bill Details</div>
+        <div className="bill-row"><span>Item Total</span><span>₹{cartTotal}</span></div>
+        <div className="bill-row"><span>Platform Fee</span><span>₹{PLATFORM_FEE}</span></div>
+        <div className="bill-row total"><span>Grand Total</span><span className="amount">₹{cartTotal+PLATFORM_FEE}</span></div>
+      </div>
+      <div className="bottom-bar">
+        <div className="bottom-bar-info">
+          <div className="lbl">Grand Total</div>
+          <div className="bottom-bar-total">₹{cartTotal+PLATFORM_FEE}</div>
+        </div>
+        <button className="bottom-bar-btn" onClick={()=>navigate('checkout')}>Proceed to Checkout →</button>
+      </div>
+    </div>
+  );
+}
+
+// ── CHECKOUT ─────────────────────────────────────────────
+function CheckoutPage() {
+  const { cart, cartTotal, PLATFORM_FEE, navigate, placeOrder, orders } = useContext(AppCtx);
+  const [payment, setPayment] = useState('counter');
+  const maxTime = cart.length ? Math.max(...cart.map(c=>c.item.time)) : 10;
+
+  // count how many orders are ahead in queue
+  const activeQueue = orders.filter(o=>o.status==='pending'||o.status==='accepted'||o.status==='preparing');
+  const waitBehind  = activeQueue.reduce((s,o)=>s+(o.estimatedTime||10), 0);
+  const totalWait   = waitBehind + maxTime;
+
+  const payMethods = [
+    {id:'counter',label:'Pay at Counter',icon:'💵'},
+    {id:'upi',    label:'UPI',            icon:'📱'},
+    {id:'card',   label:'Card',           icon:'💳'},
+  ];
+
+  return (
+    <div className="page-narrow" style={{paddingBottom:'100px'}}>
+      <button className="back-btn" onClick={()=>navigate('cart')}>← Back to Cart</button>
+      <h2 style={{fontSize:'26px',fontWeight:'800',marginBottom:'24px'}}>Checkout</h2>
+
+      {/* Queue preview banner */}
+      {activeQueue.length>0&&(
+        <div style={{background:'#FEF3CD',border:'1.5px solid #FCD34D',borderRadius:'12px',padding:'14px 18px',marginBottom:'16px',display:'flex',alignItems:'center',gap:'12px'}}>
+          <span style={{fontSize:'24px'}}>📋</span>
+          <div>
+            <div style={{fontWeight:'700',fontSize:'14px',color:'#92400E'}}>{activeQueue.length} order{activeQueue.length>1?'s':''} ahead of you in queue</div>
+            <div style={{fontSize:'13px',color:'#B45309',marginTop:'2px'}}>Your order will be ready in approximately {totalWait} min (including queue wait)</div>
+          </div>
+        </div>
+      )}
+
+      <div className="checkout-section">
+        <h3>Order Summary</h3>
+        {cart.map(c=>(
+          <div key={c.item.id} style={{display:'flex',justifyContent:'space-between',padding:'8px 0',fontSize:'14px',borderBottom:'1px solid var(--border)'}}>
+            <span>{c.item.emoji} {c.item.name} <span style={{color:'var(--muted)'}}>×{c.qty}</span></span>
+            <span style={{fontWeight:'600'}}>₹{c.item.price*c.qty}</span>
+          </div>
+        ))}
+        <div style={{display:'flex',justifyContent:'space-between',padding:'10px 0 0',fontSize:'13px',color:'var(--muted)'}}>
+          <span>Platform Fee</span><span>₹{PLATFORM_FEE}</span>
+        </div>
+        <div style={{display:'flex',justifyContent:'space-between',padding:'10px 0 0',fontSize:'17px',fontWeight:'800',borderTop:'1px solid var(--border)',marginTop:'8px'}}>
+          <span>Total</span><span style={{color:'var(--orange)'}}>₹{cartTotal+PLATFORM_FEE}</span>
+        </div>
+      </div>
+
+      <div className="checkout-section">
+        <h3>Estimated Preparation</h3>
+        <div className="prep-card">
+          <div className="prep-icon">⏱</div>
+          <div>
+            <div className="prep-label">Your prep time</div>
+            <div className="prep-val">{maxTime} min</div>
+          </div>
+          {activeQueue.length>0&&(
+            <div style={{marginLeft:'auto',textAlign:'right'}}>
+              <div className="prep-label">With queue wait</div>
+              <div className="prep-val">~{totalWait} min</div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="checkout-section">
+        <h3>Payment Method</h3>
+        {payMethods.map(m=>(
+          <div key={m.id} className={`payment-option ${payment===m.id?'selected':''}`} onClick={()=>setPayment(m.id)}>
+            <div className="payment-radio"></div>
+            <span style={{fontSize:'18px'}}>{m.icon}</span>
+            <span>{m.label}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="bottom-bar">
+        <div className="bottom-bar-info">
+          <div className="lbl">Total</div>
+          <div className="bottom-bar-total">₹{cartTotal+PLATFORM_FEE}</div>
+        </div>
+        <button className="bottom-bar-btn" onClick={()=>placeOrder(payment)}>Place Order →</button>
+      </div>
+    </div>
+  );
+}
+
+// ── ORDER SUCCESS ─────────────────────────────────────────
+function OrderSuccessPage() {
+  const { lastOrder, navigate, orders } = useContext(AppCtx);
+  if(!lastOrder){navigate('home');return null;}
+  const activeQueue = orders.filter(o=>(o.status==='pending'||o.status==='accepted'||o.status==='preparing')&&o.id!==lastOrder.id);
+  const queuePos = activeQueue.length + 1; // your position
+  return (
+    <div className="page-narrow">
+      <div className="success-page">
+        <div style={{fontSize:'48px',marginBottom:'12px'}}>🎉</div>
+        <div className="success-icon">✅</div>
+        <h2>Order Placed!</h2>
+        <p>Your food is being queued at the kitchen</p>
+
+        <div className="token-card">
+          <div className="token-label"># TOKEN NUMBER</div>
+          <div className="token-number">{lastOrder.token}</div>
+          <div style={{marginTop:'8px',fontSize:'13px',color:'var(--muted)'}}>Queue position: <strong style={{color:'var(--orange)'}}>#{queuePos}</strong></div>
+        </div>
+
+        <div className="ready-card">
+          <span>⏱</span>
+          <span>Ready in <span className="ready-time">~{lastOrder.estimatedTime} min</span></span>
+        </div>
+
+        <div style={{display:'flex',gap:'12px',justifyContent:'center',flexWrap:'wrap'}}>
+          <button className="btn-secondary" onClick={()=>navigate('tracking')}>📍 Track in Queue</button>
+          <button className="btn-primary" style={{width:'auto'}} onClick={()=>navigate('home')}>Back to Home</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── TRACKING PAGE (PRIORITY QUEUE VIEW) ──────────────────
+function TrackingPage() {
+  const { orders, curToken, lastOrder } = useContext(AppCtx);
+
+  // Active queue = pending + accepted + preparing, sorted by queuePos (arrival order)
+  const activeQueue = orders
+    .filter(o=>o.status==='pending'||o.status==='accepted'||o.status==='preparing')
+    .sort((a,b)=>(a.queuePos||a.createdAt)-(b.queuePos||b.createdAt));
+
+  const readyOrders = orders.filter(o=>o.status==='ready');
+
+  // Priority color by position
+  function priorityClass(i) {
+    if(i===0) return 'priority-1';
+    if(i===1) return 'priority-2';
+    if(i===2) return 'priority-3';
+    return 'priority-n';
+  }
+
+  const statusLabel = {pending:'Queued',accepted:'Accepted',preparing:'Preparing 🔥',ready:'Ready ✅'};
+  const statusCls   = {pending:'status-pending',accepted:'status-accepted',preparing:'status-preparing',ready:'status-ready'};
+
+  // Find my order in queue
+  const myQueueIdx = lastOrder ? activeQueue.findIndex(o=>o.id===lastOrder.id) : -1;
+  const myReadyOrder = lastOrder ? readyOrders.find(o=>o.id===lastOrder.id) : null;
+
+  return (
+    <div className="page-narrow">
+      {/* Hero */}
+      <div className="tracking-hero">
+        <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:'8px',marginBottom:'6px'}}>
+          <span className="live-dot"></span>
+          <span style={{fontSize:'12px',color:'#888',fontWeight:'600',letterSpacing:'1px',textTransform:'uppercase'}}>Live Queue</span>
+        </div>
+        <h2>Order Tracking</h2>
+        <p>Real-time priority queue — orders served in sequence</p>
+        <div className="current-token-display">
+          <div className="current-token-label">Now Serving</div>
+          <div className="current-token-num">{curToken||'—'}</div>
+        </div>
+      </div>
+
+      {/* My order status */}
+      {myReadyOrder && (
+        <div style={{background:'#DCFCE7',border:'2px solid #86EFAC',borderRadius:'var(--radius)',padding:'16px 20px',marginBottom:'16px',display:'flex',alignItems:'center',gap:'14px'}}>
+          <span style={{fontSize:'32px'}}>✅</span>
+          <div>
+            <div style={{fontWeight:'800',fontSize:'16px',color:'#15803D'}}>Your order is READY! 🎉</div>
+            <div style={{fontSize:'14px',color:'#166534',marginTop:'2px'}}>Token <strong>#{myReadyOrder.token}</strong> — please collect at the counter</div>
+          </div>
+        </div>
+      )}
+      {lastOrder && myQueueIdx>=0 && (
+        <div className="my-order-box">
+          <span style={{fontSize:'32px'}}>🎫</span>
+          <div>
+            <div style={{fontWeight:'700',fontSize:'15px'}}>Your token: <span style={{color:'var(--orange)',fontSize:'20px'}}>#{lastOrder.token}</span></div>
+            <div style={{fontSize:'13px',color:'var(--muted)',marginTop:'2px'}}>
+              You are <strong style={{color:'var(--orange)'}}>#{myQueueIdx+1}</strong> in queue
+              {myQueueIdx===0?' — Next up! 🔥':` · Est. wait ~${computeWait(activeQueue, myQueueIdx)} min`}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Priority Queue Table */}
+      <div className="pq-container">
+        <div className="pq-header">
+          <h3>🗂 Priority Queue ({activeQueue.length} active)</h3>
+          <div className="pq-legend">
+            <div className="pq-legend-item"><div className="pq-legend-dot" style={{background:'#EF4444'}}></div>Next</div>
+            <div className="pq-legend-item"><div className="pq-legend-dot" style={{background:'#F97316'}}></div>#2</div>
+            <div className="pq-legend-item"><div className="pq-legend-dot" style={{background:'#F59E0B'}}></div>#3</div>
+            <div className="pq-legend-item"><div className="pq-legend-dot" style={{background:'#D1D5DB'}}></div>Later</div>
+          </div>
+        </div>
+
+        {activeQueue.length===0 ? (
+          <div style={{textAlign:'center',padding:'32px',color:'var(--muted)'}}>No active orders — queue is empty</div>
+        ) : activeQueue.map((o,i)=>{
+          const isMe = lastOrder && o.id===lastOrder.id;
+          const wait = computeWait(activeQueue, i);
+          return (
+            <div className={`pq-row ${isMe?'mine':''}`} key={o.id}>
+              <div className="pq-pos">
+                <div className="pq-pos-num">#{i+1}</div>
+                <div className="pq-pos-label">{i===0?'NEXT':'IN LINE'}</div>
+              </div>
+              <div className={`pq-bar-col ${priorityClass(i)}`}></div>
+              <div className="pq-body">
+                <div className="pq-token">Token {o.token} {isMe&&<span className="pq-you-label">YOU</span>}</div>
+                <div className="pq-items">{o.items.map(it=>`${it.emoji} ${it.name}${it.qty>1?` ×${it.qty}`:''}`).join(', ')}</div>
+                <div className="pq-meta">₹{o.total} · {o.paymentMethod==='counter'?'💵 Pay at Counter':o.paymentMethod==='upi'?'📱 UPI':'💳 Card'}</div>
+              </div>
+              <div className="pq-status">
+                <div style={{marginBottom:'6px'}}><span className={`status-pill ${statusCls[o.status]}`}>{statusLabel[o.status]}</span></div>
+                <div className="pq-wait">
+                  <div className="pq-wait-num">~{wait}m</div>
+                  <div className="pq-wait-label">wait</div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Ready orders */}
+      {readyOrders.length>0&&(
+        <div className="pq-container" style={{marginTop:'16px'}}>
+          <div className="pq-header"><h3>✅ Ready to Collect ({readyOrders.length})</h3></div>
+          {readyOrders.map(o=>{
+            const isMe=lastOrder&&o.id===lastOrder.id;
+            return (
+              <div className={`pq-row ${isMe?'mine':''}`} key={o.id} style={{opacity:isMe?1:.6}}>
+                <div className="pq-pos"><div className="pq-pos-num" style={{color:'#22C55E'}}>✓</div><div className="pq-pos-label">READY</div></div>
+                <div className="pq-bar-col" style={{background:'#22C55E'}}></div>
+                <div className="pq-body">
+                  <div className="pq-token">Token {o.token}{isMe&&<span className="pq-you-label">YOU</span>}</div>
+                  <div className="pq-items">{o.items.map(it=>`${it.emoji} ${it.name}`).join(', ')}</div>
+                </div>
+                <div className="pq-status"><span className="status-pill status-ready">Ready ✅</span></div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── EATERIES LIST ─────────────────────────────────────────
+function EateriesPage() {
+  const { navigate } = useContext(AppCtx);
+  return (
+    <div className="page">
+      <h2 className="section-title">All Eateries</h2>
+      <div className="eatery-grid">
+        {EATERIES.map(e=>(
+          <div className="eatery-card" key={e.id} onClick={()=>navigate('eatery',e.id)}>
+            <div className="eatery-card-img" style={{background:e.color}}>{e.emoji}</div>
+            <div className="eatery-card-body">
+              <div className="eatery-card-top">
+                <span className="eatery-card-name">{e.name}</span>
+                <div className="rating"><span className="rating-star">★</span><span className="rating-val">{e.rating}</span></div>
+              </div>
+              <p className="eatery-desc">{e.desc}</p>
+              <div className="eatery-meta">
+                <span className="prep-time">⏱ {e.prepRange}</span>
+                {e.tags.map(t=><span className="tag" key={t}>{t}</span>)}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── ROOT ─────────────────────────────────────────────────
+function AppContent() {
+  const { page, pageParam, toasts } = useContext(AppCtx);
+  return (
+    <div style={{minHeight:'100vh',background:'var(--bg)'}}>
+      <Navbar />
+      <div className="toast-container">
+        {toasts.map(t=>(
+          <div className="toast" key={t.id}>{t.icon} {t.msg}</div>
+        ))}
+      </div>
+      {page==='home'     && <HomePage />}
+      {page==='eateries' && <EateriesPage />}
+      {page==='eatery'   && <EateryPage id={pageParam} />}
+      {page==='cart'     && <CartPage />}
+      {page==='checkout' && <CheckoutPage />}
+      {page==='success'  && <OrderSuccessPage />}
+      {page==='tracking' && <TrackingPage />}
+    </div>
+  );
+}
+function App() {
+  return <AppProvider><AppContent /></AppProvider>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

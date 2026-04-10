@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusBites — Kitchen Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --orange:#F97316;--orange-dark:#EA6C00;--orange-light:#FFF4ED;
+      --bg:#0D0D0D;--card:#1A1A1A;--card2:#222;
+      --text:#FFF;--muted:#888;--border:#2A2A2A;
+      --green:#22C55E;--red:#EF4444;--blue:#3B82F6;
+      --shadow:0 2px 16px rgba(0,0,0,.4);
+    }
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+    /* ── NAVBAR ── */
+    .navbar{background:#111;border-bottom:1px solid #222;display:flex;align-items:center;justify-content:space-between;padding:0 28px;height:64px;position:sticky;top:0;z-index:100;}
+    .brand{display:flex;align-items:center;gap:12px;}
+    .logo{width:38px;height:38px;background:var(--orange);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+    .brand-name{font-size:17px;font-weight:800;}
+    .brand-name em{color:var(--orange);font-style:normal;}
+    .live-badge{background:#052e16;color:#4ade80;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;border:1px solid #166534;display:flex;align-items:center;gap:6px;}
+    .dot-live{width:7px;height:7px;background:#4ade80;border-radius:50%;animation:blink 1.5s infinite;}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+    .now-serving-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+    .now-serving-num{font-size:28px;font-weight:900;color:var(--orange);line-height:1;}
+    .next-btn{background:var(--orange);color:#fff;border:none;border-radius:10px;padding:10px 18px;font-weight:700;font-size:13px;cursor:pointer;margin-left:16px;transition:opacity .2s;}
+    .next-btn:hover{opacity:.85;}
+
+    /* ── LAYOUT ── */
+    .content{padding:20px 28px;}
+    .alert-bar{background:#7c2d12;color:#fed7aa;padding:10px 28px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:10px;animation:slideDown .3s ease;}
+    @keyframes slideDown{from{transform:translateY(-100%);opacity:0}to{transform:translateY(0);opacity:1}}
+
+    /* ── STATS ── */
+    .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:22px;}
+    .stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 18px;}
+    .stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+    .stat-val{font-size:30px;font-weight:900;}
+    .c-orange{color:var(--orange);}.c-blue{color:#60a5fa;}.c-green{color:#4ade80;}.c-white{color:#fff;}.c-yellow{color:#fbbf24;}
+
+    /* ── TAB BAR ── */
+    .tab-bar{display:flex;gap:4px;background:#111;border-radius:12px;padding:4px;margin-bottom:20px;width:fit-content;}
+    .tab-btn{padding:9px 20px;border-radius:9px;border:none;cursor:pointer;font-weight:700;font-size:13px;transition:all .2s;background:none;color:var(--muted);}
+    .tab-btn.active{background:var(--card);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4);}
+
+    /* ── PRIORITY QUEUE VIEW ── */
+    .pq-view{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
+    .pq-head{display:grid;grid-template-columns:60px 6px 1fr 120px 160px 140px;align-items:center;padding:12px 0;background:#111;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);}
+    .pq-head>div{padding:0 14px;}
+    .pq-row-k{display:grid;grid-template-columns:60px 6px 1fr 120px 160px 140px;align-items:center;border-bottom:1px solid var(--border);transition:background .15s;min-height:72px;}
+    .pq-row-k:last-child{border-bottom:none;}
+    .pq-row-k:hover{background:#1E1E1E;}
+    .pq-row-k.status-preparing{background:#1A1200;}
+    .pq-row-k.status-accepted{background:#0A0D1A;}
+
+    .pos-cell{text-align:center;padding:0;}
+    .pos-num{font-size:20px;font-weight:900;line-height:1;}
+    .pos-num.p1{color:#EF4444;}
+    .pos-num.p2{color:#F97316;}
+    .pos-num.p3{color:#F59E0B;}
+    .pos-num.pn{color:#6B7280;}
+    .pos-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+
+    .pri-bar{height:100%;min-height:72px;}
+    .pri-bar.p1{background:#EF4444;}
+    .pri-bar.p2{background:#F97316;}
+    .pri-bar.p3{background:#F59E0B;}
+    .pri-bar.pn{background:#374151;}
+
+    .order-info{padding:14px;}
+    .oi-token{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:3px;}
+    .oi-items{font-size:14px;font-weight:600;color:#fff;margin-bottom:4px;line-height:1.3;}
+    .oi-meta{font-size:12px;color:var(--muted);}
+
+    .wait-cell{padding:0 14px;text-align:center;}
+    .wait-num{font-size:18px;font-weight:800;color:#fff;}
+    .wait-lbl{font-size:11px;color:var(--muted);}
+
+    .time-cell{padding:0 14px;}
+    .time-ago{font-size:12px;color:var(--muted);margin-bottom:4px;}
+    .pay-badge{background:#222;border-radius:6px;padding:3px 8px;font-size:11px;color:#888;font-weight:600;display:inline-block;}
+
+    .action-cell{padding:0 14px;}
+    .action-btn{width:100%;padding:11px;border:none;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;transition:transform .1s,opacity .2s;letter-spacing:.3px;}
+    .action-btn:hover{transform:scale(1.02);opacity:.9;}
+    .btn-accept {background:linear-gradient(135deg,#ea580c,#f97316);color:#fff;}
+    .btn-prepare{background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;}
+    .btn-ready  {background:linear-gradient(135deg,#15803d,#22c55e);color:#fff;}
+    .served-badge{text-align:center;padding:10px;background:#052e16;border-radius:8px;color:#4ade80;font-weight:700;font-size:13px;}
+
+    .up-btn{background:none;border:1px solid #333;border-radius:6px;color:#888;cursor:pointer;padding:4px 8px;font-size:12px;width:100%;margin-bottom:4px;transition:all .15s;}
+    .up-btn:hover{border-color:var(--orange);color:var(--orange);}
+
+    /* ── KANBAN ── */
+    .kanban{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+    .k-col{}
+    .k-col-title{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-radius:10px;margin-bottom:12px;font-size:13px;font-weight:700;}
+    .k-col-count{font-size:20px;font-weight:900;}
+    .col-new{background:#431407;color:#fb923c;}
+    .col-prep{background:#1e1b4b;color:#a5b4fc;}
+    .col-ready{background:#052e16;color:#4ade80;}
+
+    .ocard{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:10px;transition:border-color .2s,transform .15s;}
+    .ocard:hover{border-color:#444;transform:translateY(-2px);}
+    .ocard.is-new{border-color:#9A3412;}
+    .ocard-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+    .tk{font-size:22px;font-weight:900;color:var(--orange);}
+    .time-ago-sm{font-size:12px;color:var(--muted);}
+    .items-list{margin:8px 0 10px;}
+    .item-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #222;font-size:13px;}
+    .item-row:last-child{border-bottom:none;}
+    .order-total{font-size:14px;font-weight:800;color:var(--orange);margin-bottom:12px;}
+    .empty-col{text-align:center;padding:36px 0;color:#444;font-size:14px;}
+
+    /* ── STATUS PILLS ── */
+    .sp-pending  {background:#431407;color:#fb923c;}
+    .sp-accepted {background:#1e1b4b;color:#a5b4fc;}
+    .sp-preparing{background:#7c2d12;color:#fed7aa;}
+    .sp-ready    {background:#052e16;color:#4ade80;}
+    .status-pill-k{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;}
+
+    @media(max-width:900px){
+      .stats{grid-template-columns:repeat(3,1fr);}
+      .kanban{grid-template-columns:1fr;}
+      .pq-head,.pq-row-k{grid-template-columns:50px 5px 1fr 90px 110px;}
+      .time-cell{display:none;}
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+function timeAgo(ts) {
+  const d=Math.floor((Date.now()-ts)/1000);
+  if(d<60)return `${d}s ago`;
+  if(d<3600)return `${Math.floor(d/60)}m ago`;
+  return `${Math.floor(d/3600)}h ago`;
+}
+const getOrders  = ()=>{ try{return JSON.parse(localStorage.getItem('cb_orders')||'[]');}catch{return [];} };
+const saveOrders = o => localStorage.setItem('cb_orders',JSON.stringify(o));
+const getCurrent = ()=>parseInt(localStorage.getItem('cb_current_token')||'0',10);
+const saveCurrent= t=>localStorage.setItem('cb_current_token',String(t));
+
+// Cumulative wait time for index i in queue
+function cumWait(queue, i) {
+  return queue.slice(0,i).reduce((s,o)=>s+(o.estimatedTime||10),0)+(queue[i]?.estimatedTime||10);
+}
+
+function priorityCls(i){
+  if(i===0)return'p1'; if(i===1)return'p2'; if(i===2)return'p3'; return'pn';
+}
+
+function KitchenApp() {
+  const [orders,    setOrders]    = useState(getOrders());
+  const [curToken,  setCurToken]  = useState(getCurrent());
+  const [newAlert,  setNewAlert]  = useState(false);
+  const [tab,       setTab]       = useState('queue'); // 'queue' | 'kanban'
+  const prevCount = useRef(orders.filter(o=>o.status==='pending').length);
+
+  useEffect(()=>{
+    const refresh=()=>{
+      const o=getOrders();
+      const nc=o.filter(x=>x.status==='pending').length;
+      if(nc>prevCount.current){ setNewAlert(true); setTimeout(()=>setNewAlert(false),5000); }
+      prevCount.current=nc;
+      setOrders(o); setCurToken(getCurrent());
+    };
+    const iv=setInterval(refresh,1500);
+    window.addEventListener('storage',refresh);
+    return()=>{ clearInterval(iv); window.removeEventListener('storage',refresh); };
+  },[]);
+
+  function updateStatus(id,status){
+    const updated=getOrders().map(o=>o.id===id?{...o,status}:o);
+    saveOrders(updated); setOrders(updated);
+    localStorage.setItem('cb_orders_updated',Date.now().toString());
+  }
+
+  // Promote an order up in priority queue (swap with previous pending order)
+  function promoteOrder(id){
+    const q=getOrders();
+    const active=q.filter(o=>o.status==='pending'||o.status==='accepted'||o.status==='preparing').sort((a,b)=>(a.queuePos||a.createdAt)-(b.queuePos||b.createdAt));
+    const idx=active.findIndex(o=>o.id===id);
+    if(idx<=0) return; // already first
+    // Swap queuePos with the previous item
+    const prev=active[idx-1]; const curr=active[idx];
+    const pPos=prev.queuePos||prev.createdAt; const cPos=curr.queuePos||curr.createdAt;
+    const updated=q.map(o=>{
+      if(o.id===prev.id) return{...o,queuePos:cPos};
+      if(o.id===curr.id) return{...o,queuePos:pPos};
+      return o;
+    });
+    saveOrders(updated); setOrders(updated);
+    localStorage.setItem('cb_orders_updated',Date.now().toString());
+  }
+
+  function advanceToken(){
+    const ready=getOrders().filter(o=>o.status==='ready').sort((a,b)=>a.createdAt-b.createdAt);
+    if(ready.length){ saveCurrent(ready[0].token); setCurToken(ready[0].token); localStorage.setItem('cb_orders_updated',Date.now().toString()); }
+  }
+
+  // Sorted active queue
+  const activeQueue=orders.filter(o=>o.status==='pending'||o.status==='accepted'||o.status==='preparing').sort((a,b)=>(a.queuePos||a.createdAt)-(b.queuePos||b.createdAt));
+  const readyOrders=orders.filter(o=>o.status==='ready').sort((a,b)=>b.createdAt-a.createdAt);
+  const newOrders  =orders.filter(o=>o.status==='pending').sort((a,b)=>(a.queuePos||a.createdAt)-(b.queuePos||b.createdAt));
+  const prepOrders =orders.filter(o=>o.status==='accepted'||o.status==='preparing').sort((a,b)=>(a.queuePos||a.createdAt)-(b.queuePos||b.createdAt));
+
+  const payIcon={counter:'💵',upi:'📱',card:'💳'};
+
+  // ── KANBAN CARD ─────────────────────────────────────────
+  function OrderCard({order}){
+    const posInQueue=activeQueue.findIndex(o=>o.id===order.id);
+    return (
+      <div className={`ocard ${order.status==='pending'?'is-new':''}`}>
+        <div className="ocard-top">
+          <div>
+            <div className="tk">#{order.token}</div>
+            {posInQueue>=0&&<div style={{fontSize:'12px',color:'var(--orange)',fontWeight:'700'}}>Queue #{posInQueue+1}</div>}
+          </div>
+          <div style={{textAlign:'right'}}>
+            <div className="time-ago-sm">{timeAgo(order.createdAt)}</div>
+            <div style={{fontSize:'12px',color:'#888',marginTop:'2px'}}>{payIcon[order.paymentMethod]||'💵'} {order.paymentMethod}</div>
+          </div>
+        </div>
+        <div className="items-list">
+          {order.items.map((item,i)=>(
+            <div className="item-row" key={i}>
+              <span>{item.emoji} {item.name}</span>
+              <span style={{color:'#888'}}>×{item.qty}</span>
+            </div>
+          ))}
+        </div>
+        <div className="order-total">₹{order.total} · ⏱ {order.estimatedTime}min</div>
+        {order.status==='pending'  &&<button className="action-btn btn-accept"  onClick={()=>updateStatus(order.id,'accepted')}>✅ Accept Order</button>}
+        {order.status==='accepted' &&<button className="action-btn btn-prepare" onClick={()=>updateStatus(order.id,'preparing')}>🔥 Start Preparing</button>}
+        {order.status==='preparing'&&<button className="action-btn btn-ready"   onClick={()=>updateStatus(order.id,'ready')}>🟢 Mark as Ready</button>}
+        {order.status==='ready'    &&<div className="served-badge">✅ Ready — Token #{order.token}</div>}
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      {/* NAVBAR */}
+      <nav className="navbar">
+        <div className="brand">
+          <div className="logo">🍴</div>
+          <div>
+            <div className="brand-name">Campus<em>Bites</em> <span style={{color:'#555',fontSize:'13px',fontWeight:'500'}}>Kitchen</span></div>
+            <div style={{fontSize:'12px',color:'#555'}}>Staff Dashboard · Priority Queue</div>
+          </div>
+          <div className="live-badge"><span className="dot-live"></span>LIVE</div>
+        </div>
+        <div style={{display:'flex',alignItems:'center',gap:'16px'}}>
+          <a href="index.html" style={{color:'#666',fontSize:'13px',textDecoration:'none',padding:'8px 14px',background:'#1a1a1a',borderRadius:'8px',border:'1px solid #333'}}>← Customer App</a>
+          <div style={{textAlign:'right'}}>
+            <div className="now-serving-label">Now Serving</div>
+            <div className="now-serving-num">{curToken||'—'}</div>
+          </div>
+          <button className="next-btn" onClick={advanceToken}>Call Next ➜</button>
+        </div>
+      </nav>
+
+      {/* ALERT */}
+      {newAlert&&(
+        <div className="alert-bar">🔔 New order received! It has been added to the priority queue.</div>
+      )}
+
+      <div className="content">
+        {/* STATS */}
+        <div className="stats">
+          <div className="stat"><div className="stat-label">In Queue</div><div className="stat-val c-orange">{activeQueue.length}</div></div>
+          <div className="stat"><div className="stat-label">New Orders</div><div className="stat-val c-yellow">{newOrders.length}</div></div>
+          <div className="stat"><div className="stat-label">Preparing</div><div className="stat-val c-blue">{prepOrders.length}</div></div>
+          <div className="stat"><div className="stat-label">Ready</div><div className="stat-val c-green">{readyOrders.length}</div></div>
+          <div className="stat"><div className="stat-label">Total Today</div><div className="stat-val c-white">{orders.length}</div></div>
+        </div>
+
+        {/* VIEW TABS */}
+        <div className="tab-bar">
+          <button className={`tab-btn ${tab==='queue'?'active':''}`} onClick={()=>setTab('queue')}>📋 Priority Queue</button>
+          <button className={`tab-btn ${tab==='kanban'?'active':''}`} onClick={()=>setTab('kanban')}>🗂 Kanban View</button>
+        </div>
+
+        {/* ── PRIORITY QUEUE VIEW ── */}
+        {tab==='queue'&&(
+          <div>
+            <div className="pq-view" style={{marginBottom:'20px'}}>
+              {/* Header */}
+              <div className="pq-head">
+                <div style={{textAlign:'center'}}>Pos</div>
+                <div></div>
+                <div>Order Details</div>
+                <div style={{textAlign:'center'}}>Est. Wait</div>
+                <div>Received</div>
+                <div>Action</div>
+              </div>
+
+              {activeQueue.length===0&&(
+                <div style={{textAlign:'center',padding:'48px',color:'#444',fontSize:'15px'}}>
+                  <div style={{fontSize:'40px',marginBottom:'12px'}}>🎉</div>
+                  Queue is empty — all caught up!
+                </div>
+              )}
+
+              {activeQueue.map((o,i)=>{
+                const pc=priorityCls(i);
+                const wait=cumWait(activeQueue,i);
+                return (
+                  <div key={o.id} className={`pq-row-k status-${o.status}`}>
+                    {/* Position */}
+                    <div className="pos-cell">
+                      <div className={`pos-num ${pc}`}>#{i+1}</div>
+                      <div className="pos-lbl">{i===0?'NEXT':'LINE'}</div>
+                    </div>
+
+                    {/* Priority bar */}
+                    <div className={`pri-bar ${pc}`}></div>
+
+                    {/* Order info */}
+                    <div className="order-info">
+                      <div className="oi-token">
+                        Token {o.token}
+                        <span style={{marginLeft:'8px'}} className={`status-pill-k sp-${o.status}`}>
+                          {o.status==='pending'?'Queued':o.status==='accepted'?'Accepted':o.status==='preparing'?'🔥 Preparing':'✅ Ready'}
+                        </span>
+                      </div>
+                      <div className="oi-items">
+                        {o.items.map(it=>`${it.emoji} ${it.name}${it.qty>1?` ×${it.qty}`:''}`).join(' · ')}
+                      </div>
+                      <div className="oi-meta">₹{o.total} · ⏱ {o.estimatedTime} min prep · {payIcon[o.paymentMethod]||'💵'} {o.paymentMethod}</div>
+                    </div>
+
+                    {/* Est. wait */}
+                    <div className="wait-cell">
+                      <div className="wait-num">~{wait}m</div>
+                      <div className="wait-lbl">total wait</div>
+                    </div>
+
+                    {/* Time & Promote */}
+                    <div className="time-cell">
+                      <div className="time-ago">{timeAgo(o.createdAt)}</div>
+                      {i>0&&o.status==='pending'&&(
+                        <button className="up-btn" onClick={()=>promoteOrder(o.id)}>▲ Promote</button>
+                      )}
+                    </div>
+
+                    {/* Action */}
+                    <div className="action-cell">
+                      {o.status==='pending'  &&<button className="action-btn btn-accept"  onClick={()=>updateStatus(o.id,'accepted')}>✅ Accept</button>}
+                      {o.status==='accepted' &&<button className="action-btn btn-prepare" onClick={()=>updateStatus(o.id,'preparing')}>🔥 Prepare</button>}
+                      {o.status==='preparing'&&<button className="action-btn btn-ready"   onClick={()=>updateStatus(o.id,'ready')}>🟢 Ready</button>}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Ready section */}
+            {readyOrders.length>0&&(
+              <div className="pq-view">
+                <div style={{padding:'14px 18px',background:'#052e16',borderBottom:'1px solid #0a3d1a',display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+                  <span style={{fontWeight:'700',color:'#4ade80',fontSize:'14px'}}>✅ Ready to Serve ({readyOrders.length})</span>
+                  <span style={{fontSize:'12px',color:'#22c55e'}}>Call token number at the counter</span>
+                </div>
+                {readyOrders.map((o,i)=>(
+                  <div key={o.id} className="pq-row-k" style={{opacity:.75}}>
+                    <div className="pos-cell"><div style={{fontSize:'22px'}}>✓</div><div className="pos-lbl">READY</div></div>
+                    <div className="pri-bar" style={{background:'#22C55E'}}></div>
+                    <div className="order-info">
+                      <div className="oi-token">Token {o.token}</div>
+                      <div className="oi-items">{o.items.map(it=>`${it.emoji} ${it.name}`).join(' · ')}</div>
+                      <div className="oi-meta">₹{o.total} · {payIcon[o.paymentMethod]||'💵'} {o.paymentMethod}</div>
+                    </div>
+                    <div className="wait-cell"><div style={{fontSize:'14px',color:'#4ade80',fontWeight:'700'}}>Done ✓</div></div>
+                    <div className="time-cell"><div className="time-ago">{timeAgo(o.createdAt)}</div></div>
+                    <div className="action-cell"><div className="served-badge">✅ Token #{o.token} Ready</div></div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ── KANBAN VIEW ── */}
+        {tab==='kanban'&&(
+          <div className="kanban">
+            <div>
+              <div className="k-col-title col-new"><span>🔔 New Orders</span><span className="k-col-count">{newOrders.length}</span></div>
+              {newOrders.length===0?<div className="empty-col">🎉 All caught up!</div>:null}
+              {newOrders.map(o=><OrderCard key={o.id} order={o}/>)}
+            </div>
+            <div>
+              <div className="k-col-title col-prep"><span>🔥 Preparing</span><span className="k-col-count">{prepOrders.length}</span></div>
+              {prepOrders.length===0?<div className="empty-col">🍳 Nothing cooking yet</div>:null}
+              {prepOrders.map(o=><OrderCard key={o.id} order={o}/>)}
+            </div>
+            <div>
+              <div className="k-col-title col-ready"><span>✅ Ready</span><span className="k-col-count">{readyOrders.length}</span></div>
+              {readyOrders.length===0?<div className="empty-col">🏁 Nothing ready yet</div>:null}
+              {readyOrders.map(o=><OrderCard key={o.id} order={o}/>)}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<KitchenApp />);
+</script>
+</body>
+</html>
